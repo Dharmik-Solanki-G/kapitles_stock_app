@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 
-const Layout = ({ children }: { children: ReactNode }): JSX.Element => {
+const Layout = ({ children }: { children}): JSX.Element => {
     return (
         <main className="min-h-screen text-gray-400">
             <Header />

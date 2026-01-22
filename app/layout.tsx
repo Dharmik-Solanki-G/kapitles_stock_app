@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Stocks App",
-    description: "Stock analysis dashboard",
+    title: "Kapitales",
+    description: "Track real-time stock prices with AI power screener, get personalized alerts and explore detailed company insights.",
 };
 
 export default function RootLayout({
