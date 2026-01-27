@@ -7,8 +7,15 @@ import SelectField from "@/components/forms/SelectField";
 import {INVESTMENT_GOALS, PREFERRED_INDUSTRIES, RISK_TOLERANCE_OPTIONS} from "@/lib/constants";
 import CountrySelectField from "@/components/forms/CountrySelectField";
 import FooterLink from "@/components/forms/FooterLink";
+import {signUpWithEmail} from "@/lib/actions/auth.actions";
+import {useRouter} from "next/navigation";
+import {toast} from "sonner";
+
+
 
 const SignUp = () => {
+
+    const router = useRouter();
 
     const {
         register,
@@ -28,11 +35,28 @@ const SignUp = () => {
         mode: 'onBlur'
     })
 
-    const onSubmit = async (data: SignUpFormData) => {
-        try{
-            console.log(data)
-        } catch (e){
-            console.error(e)
+    const onSubmit: SubmitHandler<SignUpFormData> = async (data) => {
+        try {
+            console.log("Submitting data...", data); // 1. Check if button click works
+
+            const result = await signUpWithEmail(data);
+            console.log("Server Response:", result); // 2. Check what the server sent back
+
+            if (result?.success) {
+                toast.success("Account created successfully!");
+                router.push("/");
+            } else {
+                // 3. THIS WAS MISSING: Handle the failure case!
+                toast.error("Sign up failed", {
+                    description: result?.error || "An unknown error occurred on the server.",
+                });
+            }
+
+        } catch (e) {
+            console.error("Submission Error:", e);
+            toast.error('Sign up failed.', {
+                description: e instanceof Error ? e.message : 'Failed to create an account',
+            });
         }
     }
 
@@ -55,11 +79,18 @@ const SignUp = () => {
                     placeholder="Enter your email"
                     register={register}
                     error={errors.email}
-                    validation={{ required: 'Full email is required', pattern: /^\w+@\w+$/, massage: "Invalid email address" }}
+                    validation={{
+                        required: 'Full email is required',
+                        pattern: {
+                            value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                            message: "Invalid email address"
+                        }
+                    }}
                 />
                 <InputField
                     name="password"
                     label="Password"
+                    type="password"
                     placeholder="Enter your password"
                     register={register}
                     error={errors.password}
