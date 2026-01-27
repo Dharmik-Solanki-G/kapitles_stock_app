@@ -4,14 +4,19 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import InputField from "@/components/forms/InputField";
 import FooterLink from "@/components/forms/FooterLink";
+import { signInWithEmail } from "@/lib/actions/auth.actions"; // Import the action
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
-// You can move this interface to your @/types/index.d.ts file if preferred
+// Define interface locally or import from types
 interface SignInFormData {
     email: string;
     password: string;
 }
 
 const SignIn = () => {
+    const router = useRouter();
+
     const {
         register,
         handleSubmit,
@@ -26,10 +31,20 @@ const SignIn = () => {
 
     const onSubmit: SubmitHandler<SignInFormData> = async (data) => {
         try {
-            console.log("Login Data:", data);
-            // Add your NextAuth/Auth.js signIn logic here
+            // 1. Call the Server Action
+            const result = await signInWithEmail(data);
+
+            if (result?.success) {
+                toast.success("Login successful!");
+                router.push("/"); // Redirect to dashboard
+            } else {
+                toast.error("Login failed", {
+                    description: result?.error || "Invalid credentials",
+                });
+            }
         } catch (e) {
             console.error(e);
+            toast.error("An unexpected error occurred.");
         }
     };
 
@@ -45,11 +60,11 @@ const SignIn = () => {
                     placeholder="Enter your email"
                     register={register}
                     error={errors.email}
-                    // Using the same regex pattern as your SignUp page
+                    // FIX: Updated Regex to accept domains like .com, .in, etc.
                     validation={{
                         required: 'Email is required',
                         pattern: {
-                            value: /^\w+@\w+$/,
+                            value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                             message: "Invalid email address"
                         }
                     }}
